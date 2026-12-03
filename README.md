@@ -42,8 +42,16 @@ SONOFF's Zigbee gateway, Matter bridge and eWeLink integration are unavailable u
 This preview is distributed as a source tree. Build inputs are listed in [the build guide](docs/BUILD.md). The working 120P build, images and installation procedure must be imported separately.
 
 
-## License and support
+## License
 
 The project's original source code is licensed under [GPL-2.0-only](LICENSE), except where a file declares a different license. Upstream components retain their own licenses. For firmware images, see the redistribution checks in [DEVELOPMENT](docs/DEVELOPMENT.md).
 
-If you want to say thanks or help buy another test panel, see [Support nspanel-linux](SUPPORT.md).
+## Support the project
+
+If the firmware saved you some time and you'd like to say thanks, you can chip in for another panel to test.
+
+**USDT on TRON (TRC-20):** `TDJXjmNjUz1tEWW2MPwveRgcDTTiKpJRMC`
+
+<img src="docs/images/support-usdt-tron.png" width="160" alt="QR code for the TRON receiving address listed above">
+
+Select **USDT** and **TRON (TRC-20)** in your wallet before sending. [Support details](SUPPORT.md).
