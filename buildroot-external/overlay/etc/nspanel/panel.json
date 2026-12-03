@@ -1,0 +1,13 @@
+{
+  "panel_id": "nspanel_pro_86p",
+  "panel_name": "NSPanel Pro 86P",
+  "ha_url": "",
+  "ha_username": "",
+  "ha_password": "",
+  "mqtt_host": "",
+  "mqtt_port": 1883,
+  "mqtt_username": "",
+  "mqtt_password": "",
+  "i2c_bus": 2,
+  "setup_done": false
+}

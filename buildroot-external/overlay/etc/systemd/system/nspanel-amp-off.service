@@ -1,0 +1,14 @@
+[Unit]
+Description=Keep the RK809 speaker amp off until something is playing
+DefaultDependencies=no
+After=systemd-modules-load.service
+Before=nspanel-mqttd.service
+Before=nspanel-kiosk.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'i=0; while [ "$i" -lt 20 ]; do amixer -q -c 0 cset name="Playback Path" OFF && exit 0; i=$((i+1)); sleep 1; done; exit 0'
+
+[Install]
+WantedBy=sysinit.target

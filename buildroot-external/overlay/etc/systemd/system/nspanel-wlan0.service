@@ -1,0 +1,17 @@
+[Unit]
+Description=NSPanel Wi-Fi WPA Supplicant on wlan0
+BindsTo=sys-subsystem-net-devices-wlan0.device
+After=sys-subsystem-net-devices-wlan0.device nspanel-data.service
+Before=network.target
+Wants=network.target nspanel-data.service
+
+[Service]
+Type=simple
+ExecStartPre=-/usr/sbin/rfkill unblock wifi
+ExecStart=/bin/sh -c 'CONF=$(/usr/local/sbin/nspanel-wifi-conf.sh); exec /usr/sbin/wpa_supplicant -Dnl80211,wext -iwlan0 -c"$CONF"'
+ExecStartPost=-/usr/sbin/iw dev wlan0 set power_save off
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

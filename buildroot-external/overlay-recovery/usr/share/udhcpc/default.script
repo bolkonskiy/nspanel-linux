@@ -1,0 +1,31 @@
+#!/bin/sh
+# Minimal udhcpc script for the recovery initramfs.
+# udhcpc exports: interface, ip, subnet, router, dns, lease (see busybox udhcpc).
+[ -n "$1" ] || exit 1
+
+case "$1" in
+    deconfig)
+        ip addr flush dev "$interface" 2>/dev/null
+        ip link set "$interface" up
+        ;;
+    bound|renew)
+        ip addr flush dev "$interface" 2>/dev/null
+        ip addr add "$ip/${subnet:-255.255.255.0}" dev "$interface"
+        ip link set "$interface" up
+        if [ -n "$router" ]; then
+            gw="${router%% *}"
+            ip route replace default via "$gw" dev "$interface" 2>/dev/null
+        fi
+        : > /etc/resolv.conf
+        if [ -n "$dns" ]; then
+            for d in $dns; do
+                echo "nameserver $d" >> /etc/resolv.conf
+            done
+        fi
+        echo "udhcpc: $interface got $ip" > /dev/console
+        ;;
+    leasefail|nak)
+        echo "udhcpc: $1 on $interface" > /dev/console
+        ;;
+esac
+exit 0

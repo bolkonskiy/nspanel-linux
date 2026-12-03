@@ -1,0 +1,9 @@
+[Unit]
+Description=Run NSPanel Wi-Fi watchdog every 45s
+
+[Timer]
+OnBootSec=20s
+OnUnitActiveSec=45s
+
+[Install]
+WantedBy=timers.target

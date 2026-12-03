@@ -1,0 +1,15 @@
+# NSPanel Pro 86P RECOVERY sshd — flashing environment, fixed root/toor
+Port 22
+AddressFamily any
+ListenAddress 0.0.0.0
+Protocol 2
+
+PermitRootLogin yes
+PasswordAuthentication yes
+PermitEmptyPasswords no
+ChallengeResponseAuthentication no
+UsePAM no
+PubkeyAuthentication yes
+
+PrintMotd yes
+Subsystem sftp internal-sftp

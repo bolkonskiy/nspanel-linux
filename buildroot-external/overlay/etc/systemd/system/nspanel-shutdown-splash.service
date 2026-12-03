@@ -1,0 +1,12 @@
+[Unit]
+Description=NSPanel Shutdown / Reboot Status Splash
+DefaultDependencies=no
+Before=shutdown.target reboot.target halt.target poweroff.target
+After=nspanel-kiosk.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c '/usr/bin/python3 /usr/local/bin/nspanel-osd.py "REBOOTING PANEL" "PLEASE WAIT..." --progress 100 --accent amber || true'
+
+[Install]
+WantedBy=reboot.target halt.target poweroff.target

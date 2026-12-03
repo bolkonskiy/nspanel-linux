@@ -1,0 +1,12 @@
+# Shape of the file the wizard writes to /data/etc/wpa_supplicant-wlan0.conf.
+# The system image ships without a network block.
+ctrl_interface=/run/wpa_supplicant
+ctrl_interface_group=0
+# Set country= to the two-letter regulatory code for your location.
+
+network={
+    ssid="YOUR_SSID"
+    psk="YOUR_PASSPHRASE"
+    key_mgmt=WPA-PSK
+    scan_ssid=1
+}

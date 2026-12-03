@@ -1,0 +1,29 @@
+
+=== NSPanel Pro 86P RECOVERY (flashing mode) ===
+
+Login is fixed: root / toor. Rootfs lives in RAM, nothing is mounted.
+
+Flashable partitions (check with: lsblk):
+  mmcblk0p4  resource   device tree + logos
+  mmcblk0p6  boot       kernel + switch_root initramfs
+  mmcblk0p7  recovery   THIS environment (safe to rewrite, runs from RAM)
+  mmcblk0p11 system     main rootfs (ext4)
+  mmcblk0p20 userdata   /data (panel config; zero it to re-run the wizard)
+
+NEVER touch p1/p2/p3/p5 (uboot, trust, misc, baseparameter).
+
+The SSH host key is regenerated on every boot:
+  alias nspanel-rec='ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null'
+
+Flash by streaming — no local storage needed:
+  ssh root@<panel> "dd of=/dev/mmcblk0p11 bs=4M"              < system.img
+  ssh root@<panel> "dd of=/dev/mmcblk0p6  bs=4M"              < boot.img
+  ssh root@<panel> "dd of=/dev/mmcblk0p4  bs=4M"              < resource.img
+  ssh root@<panel> "dd of=/dev/mmcblk0p7  bs=4M"              < recovery.img
+  cat system.img.gz | ssh root@<panel> "gzip -d | dd of=/dev/mmcblk0p11 bs=4M"
+
+Verify what you wrote (use the exact image size):
+  ssh root@<panel> "dd if=/dev/mmcblk0p11 bs=1M count=<SIZE_MB> | sha256sum"
+
+Back to normal boot: REBOOT on the screen, or run: nspanel-reboot.sh
+(The BCB was zeroed at boot; the RTC alarm brings the panel back cold.)

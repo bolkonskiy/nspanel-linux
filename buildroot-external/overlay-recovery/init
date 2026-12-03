@@ -1,0 +1,102 @@
+#!/bin/sh
+# NSPanel Pro 86P RECOVERY init (pid 1, RAM rootfs on initramfs).
+#
+# This environment boots from the recovery partition (p7) after the main
+# system writes "boot-recovery" into the misc BCB. It never mounts any eMMC
+# partition, so every partition — including system (p11) and recovery (p7)
+# itself — can be rewritten over SSH with dd.
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export HOME=/root TERM=linux
+
+mount -t devtmpfs devtmpfs /dev
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t tmpfs tmpfs /run
+mount -t tmpfs tmpfs /tmp
+mkdir -p /dev/pts /run/sshd /var/log
+mount -t devpts devpts /dev/pts
+hostname "$(cat /etc/hostname 2>/dev/null || echo nspanel-recovery)"
+
+# Flight recorder: every step is logged to /var/log/init.log AND mirrored
+# into misc (p3) at offset 1 MiB, so the normal system can read back exactly
+# where we got even if the display and both networks are dead.
+# NOTE: offset 16384 of p3 is vendor_storage territory (U-Boot writes the
+# Smatek bootcount there) — the BCB lives at offset 0 only.
+LOG=/var/log/init.log
+say() {
+    echo "init: $*" >> "$LOG"
+    dd if="$LOG" of=/dev/mmcblk0p3 bs=1 seek=1048576 conv=notrunc 2>/dev/null
+}
+
+# 1) U-Boot does NOT clear the "boot-recovery" BCB it acted on. Zero it right
+#    now so the next power cycle boots the normal system even if everything
+#    below fails or the cable is pulled.
+if [ -b /dev/mmcblk0p3 ]; then
+    dd if=/dev/zero of=/dev/mmcblk0p3 bs=1 count=32 conv=notrunc 2>/dev/null
+    dd if=/dev/zero of=/dev/mmcblk0p3 bs=1 seek=16384 count=32 conv=notrunc 2>/dev/null
+    sync
+fi
+say "step1: BCB zeroed, uname=$(uname -r)"
+
+# 2) Splash as early as possible (works only when a panel is attached)
+python3 /usr/local/bin/nspanel-osd.py "RECOVERY MODE" "STARTING..." --accent amber 2>>"$LOG" || true
+say "step2: splash done (rc=$?)"
+
+# 3) Wi-Fi: RTL8723DS module (deps are built into the kernel), then wpa_supplicant
+say "step3: loading 8723ds"
+insmod /lib/modules/8723ds.ko >> "$LOG" 2>&1
+say "step3: insmod rc=$? ; wlan0 present: $([ -d /sys/class/net/wlan0 ] && echo yes || echo no)"
+for f in /sys/class/rfkill/*/soft; do [ -e "$f" ] && echo 0 > "$f" 2>/dev/null; done
+i=0
+while [ ! -d /sys/class/net/wlan0 ] && [ $i -lt 16 ]; do
+    sleep 0.5
+    i=$((i + 1))
+done
+if [ -d /sys/class/net/wlan0 ]; then
+    ip link set wlan0 up 2>/dev/null || true
+    # wpa_supplicant cannot create its ctrl socket without this dir (no systemd-tmpfiles here)
+    mkdir -p /var/run/wpa_supplicant
+    wpa_supplicant -B -D nl80211,wext -i wlan0 -c /etc/wpa_supplicant/wpa_supplicant-wlan0.conf >> "$LOG" 2>&1
+    sleep 1
+    wpa_cli -i wlan0 status >> "$LOG" 2>&1
+    say "step3: wpa_supplicant rc=$?"
+else
+    say "step3: NO wlan0 (module or hardware missing)"
+fi
+
+# 4) USB gadget network (works even with the Wi-Fi antenna removed): usb0 = 172.16.42.2/24
+#    Supervisor loop: retries until the gadget + address + DHCP server stick,
+#    so a late-probing controller cannot leave the panel unreachable.
+say "step4: udc='$(ls /sys/class/udc 2>/dev/null)' configfs=$(mount | grep -c configfs)"
+(
+    while true; do
+        if ! ip link show usb0 >/dev/null 2>&1; then
+            say "usb: (re)configuring gadget, udc='$(ls /sys/class/udc 2>/dev/null)'"
+            /usr/local/sbin/nspanel-usb-gadget.sh >> "$LOG" 2>&1
+            say "usb: gadget script rc=$? usb0=$([ -d /sys/class/net/usb0 ] && echo yes || echo no)"
+            ip addr add 172.16.42.2/24 dev usb0 2>/dev/null
+            ip link set usb0 up 2>/dev/null
+        fi
+        if ip link show usb0 >/dev/null 2>&1 && ! pgrep -f "udhcpd" >/dev/null 2>&1; then
+            say "usb: starting udhcpd on usb0"
+            udhcpd -S /etc/udhcpd.conf >> "$LOG" 2>&1
+            say "usb: udhcpd rc=$?"
+        fi
+        sleep 5
+    done
+) &
+
+# 5) SSH server: fixed root/toor (+ optional build-host key). Fresh host key
+#    every boot — connect with -o StrictHostKeyChecking=no
+ssh-keygen -q -t ed25519 -N "" -f /etc/ssh/ssh_host_ed25519_key 2>/dev/null || true
+/usr/sbin/sshd 2>>"$LOG" || true
+say "step5: sshd rc=$? addrs: $(ip -4 -o addr show | awk '{print $2"="$4}' | tr '\n' ' ')"
+
+# 6) Framebuffer UI (Wi-Fi picker, SSH endpoints, reboot). If there is no
+#    display the app sleeps forever and the panel stays reachable over SSH.
+say "step6: entering UI loop"
+while true; do
+    python3 /usr/local/bin/nspanel-recovery.py 2>>/var/log/recovery-ui.log
+    say "step6: UI exited rc=$?, restarting"
+    sleep 2
+done

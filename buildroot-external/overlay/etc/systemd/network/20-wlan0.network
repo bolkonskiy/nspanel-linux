@@ -1,0 +1,13 @@
+[Match]
+Name=wlan0
+
+[Network]
+DHCP=yes
+IPv6AcceptRA=yes
+IgnoreCarrierLoss=5s
+
+[DHCPv4]
+UseDNS=yes
+# Use the configured NTP servers rather than those supplied by DHCP.
+UseNTP=no
+RouteMetric=100

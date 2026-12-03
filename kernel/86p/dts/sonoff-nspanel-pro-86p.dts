@@ -1,0 +1,467 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * Device Tree for Sonoff NSPanel Pro 86P (SN-RKPX30-NSP-01 / ST-PX30-T6E-V1.0)
+ * Derived directly from verified factory DTB dump (hardware/86p/factory-px30-86p.dts).
+ */
+
+/dts-v1/;
+#include "px30.dtsi"
+#include "rk3326-linux.dtsi"
+#include "px30-evb-ddr3-v10.dtsi"
+
+/ {
+	model = "Sonoff NSPanel Pro 86P";
+	compatible = "sonoff,nspanel-pro-86p", "rockchip,px30";
+
+	/delete-node/ adc-keys;
+	/delete-node/ charge-animation;
+	/delete-node/ test-power;
+
+	chosen {
+		bootargs = "earlycon=uart8250,mmio32,0xff160000 console=ttyFIQ0 loglevel=4 vt.global_cursor_default=0 root=/dev/mmcblk0p11 rootfstype=ext4 ro rootwait net.ifnames=0";
+	};
+
+	/* Realtek RTL8723DS SDIO Wi-Fi (FN-LINK 6223A-SRD)
+	 * Power enable GPIO0_A2 is owned exclusively by sdio_pwrseq (mmc-pwrseq-simple).
+	 * Host wake IRQ is GPIO0_A5 (factory: <0x5a 0x05 0x00>).
+	 */
+	wireless-wlan {
+		compatible = "wlan-platdata";
+		wifi_chip_type = "RTL8723DS";
+		/delete-property/ WIFI,poweren_gpio;
+		WIFI,host_wake_irq = <&gpio0 RK_PA5 GPIO_ACTIVE_HIGH>;
+		status = "okay";
+	};
+
+	wireless-bluetooth {
+		compatible = "bluetooth-platdata";
+		clocks = <&rk809 1>;
+		clock-names = "ext_clock";
+		uart_rts_gpios = <&gpio1 RK_PC3 GPIO_ACTIVE_LOW>;
+		pinctrl-names = "default", "rts_gpio";
+		pinctrl-0 = <&uart1_rts>;
+		pinctrl-1 = <&uart1_rts_gpio>;
+		BT,reset_gpio = <&gpio0 RK_PC1 GPIO_ACTIVE_HIGH>;
+		BT,wake_gpio = <&gpio0 RK_PA1 GPIO_ACTIVE_HIGH>;
+		BT,wake_host_irq = <&gpio0 RK_PB2 GPIO_ACTIVE_HIGH>;
+		status = "okay";
+	};
+};
+
+&backlight {
+	default-brightness-level = <180>;
+	status = "okay";
+};
+
+&display_subsystem {
+	status = "okay";
+};
+
+&dsi {
+	status = "okay";
+	rockchip,lane-rate = <213>;
+
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@1 {
+			reg = <1>;
+			dsi_out_panel: endpoint {
+				remote-endpoint = <&panel_in_dsi>;
+			};
+		};
+	};
+
+	/* 3.95" 480x480 square MIPI-DSI panel (ST7701S family, 2 DSI lanes, powered by SWITCH_REG2 vcc5v0_host) */
+	panel@0 {
+		compatible = "simple-panel-dsi";
+		reg = <0>;
+		power-supply = <&vcc5v0_host>;
+		backlight = <&backlight>;
+		reset-gpios = <&gpio3 RK_PA0 GPIO_ACTIVE_LOW>;
+		prepare-delay-ms = <20>;
+		reset-delay-ms = <20>;
+		init-delay-ms = <20>;
+		enable-delay-ms = <40>;
+		disable-delay-ms = <20>;
+		unprepare-delay-ms = <20>;
+
+		width-mm = <72>;
+		height-mm = <70>;
+
+		dsi,flags = <(MIPI_DSI_MODE_VIDEO | MIPI_DSI_MODE_VIDEO_BURST | MIPI_DSI_MODE_LPM)>;
+		dsi,format = <MIPI_DSI_FMT_RGB888>;
+		dsi,lanes = <2>;
+		status = "okay";
+
+		panel-init-sequence = [
+			39 00 06 ff 77 01 00 00 10
+			39 00 03 c0 3b 00
+			39 00 03 c1 0d 02
+			39 00 03 c2 21 08
+			39 00 11 b0 00 11 18 0e 11 06 07 08 07 22 04 12 0f aa 31 18
+			39 00 11 b1 00 11 19 0e 12 07 08 08 08 22 04 11 11 a9 32 18
+			39 00 06 ff 77 01 00 00 11
+			15 00 02 b0 60
+			15 00 02 b1 30
+			15 00 02 b2 87
+			15 00 02 b3 80
+			15 00 02 b5 49
+			15 00 02 b7 85
+			15 00 02 b8 21
+			15 00 02 c1 78
+			15 14 02 c2 78
+			39 00 04 e0 00 1b 02
+			39 00 0c e1 08 a0 00 00 07 a0 00 00 00 44 44
+			39 00 0d e2 11 11 44 44 ed a0 00 00 ec a0 00 00
+			39 00 05 e3 00 00 11 11
+			39 00 03 e4 44 44
+			39 00 11 e5 0a e9 d8 a0 0c eb d8 a0 0e ed d8 a0 10 ef d8 a0
+			39 00 05 e6 00 00 11 11
+			39 00 03 e7 44 44
+			39 00 11 e8 09 e8 d8 a0 0b ea d8 a0 0d ec d8 a0 0f ee d8 a0
+			39 00 08 eb 02 00 e4 e4 88 00 40
+			39 00 03 ec 3c 00
+			39 00 11 ed ab 89 76 54 02 ff ff ff ff ff ff 20 45 67 98 ba
+			39 00 06 ff 77 01 00 00 00
+			05 78 01 11
+			05 78 01 29
+		];
+
+		panel-exit-sequence = [
+			05 00 01 28
+			05 78 01 10
+		];
+
+		display-timings {
+			native-mode = <&timing0>;
+
+			timing0: timing0 {
+				clock-frequency = <16000000>;
+				hactive = <480>;
+				vactive = <480>;
+				hfront-porch = <12>;
+				hsync-len = <10>;
+				hback-porch = <15>;
+				vfront-porch = <12>;
+				vsync-len = <8>;
+				vback-porch = <15>;
+				hsync-active = <0>;
+				vsync-active = <0>;
+				de-active = <0>;
+				pixelclk-active = <0>;
+			};
+		};
+
+		ports {
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			port@0 {
+				reg = <0>;
+				panel_in_dsi: endpoint {
+					remote-endpoint = <&dsi_out_panel>;
+				};
+			};
+		};
+	};
+};
+
+&dsi_in_vopb {
+	status = "okay";
+};
+
+&dsi_in_vopl {
+	status = "disabled";
+};
+
+&route_dsi {
+	connect = <&vopb_out_dsi>;
+	status = "okay";
+};
+
+/* Mali-G31 GPU with lowercase interrupt-names required by mainline/5.10 drm/panfrost */
+&gpu {
+	interrupt-names = "gpu", "mmu", "job";
+	mali-supply = <&vdd_logic>;
+	status = "okay";
+};
+
+/* Use 3-cell <target min max> opp-microvolt matching factory vdd_logic [1.10V..1.35V]
+ * so mainline panfrost_devfreq never clamps shared vdd_logic max_uV to 950mV and blocks bus-apll/cpufreq!
+ */
+&gpu_opp_table {
+	opp-200000000 {
+		opp-microvolt = <1100000 1100000 1350000>;
+		/delete-property/ opp-microvolt-L0;
+		/delete-property/ opp-microvolt-L1;
+		/delete-property/ opp-microvolt-L2;
+		/delete-property/ opp-microvolt-L3;
+	};
+	opp-300000000 {
+		opp-microvolt = <1100000 1100000 1350000>;
+		/delete-property/ opp-microvolt-L0;
+		/delete-property/ opp-microvolt-L1;
+		/delete-property/ opp-microvolt-L2;
+		/delete-property/ opp-microvolt-L3;
+	};
+	opp-400000000 {
+		opp-microvolt = <1100000 1100000 1350000>;
+		/delete-property/ opp-microvolt-L0;
+		/delete-property/ opp-microvolt-L1;
+		/delete-property/ opp-microvolt-L2;
+		/delete-property/ opp-microvolt-L3;
+	};
+	opp-480000000 {
+		opp-microvolt = <1125000 1125000 1350000>;
+		/delete-property/ opp-microvolt-L0;
+		/delete-property/ opp-microvolt-L1;
+		/delete-property/ opp-microvolt-L2;
+		/delete-property/ opp-microvolt-L3;
+	};
+};
+
+/* Match factory RK809 regulator rails on ST-PX30-T6E-V1.0:
+ * - DCDC_REG1 (vdd_logic): 1.10V..1.35V (factory 0x10c8e0..0x149970)
+ * - DCDC_REG2 (vdd_arm):   0.95V..1.35V (factory 0xe7ef0..0x149970)
+ * - LDO_REG9  (vdd1v5_dvp): 3.00V on 86P (factory 0x2dc6c0, NOT EVB 1.50V)
+ * - SWITCH_REG1 (labeled vcc3v3_lcd in EVB, physically 5.0V rail from vcc5v0_sys): MUST be regulator-always-on
+ *   so Linux regulator_late_cleanup never cuts the 5V display/backlight rail (which caused black screen on warm reboot!)
+ * - SWITCH_REG2 (labeled vcc5v0_host in EVB, physically 3.3V LCD rail from vcc3v3_sys): controlled by panel@0
+ * - pmic-reset-func MUST be <0x01> (reset RST regs only), same as factory DTB and px30-evb.
+ *   <0> = full PMIC DEV reset on soft reboot → SoC NPOR mid-CRU → black hang until cold USB yank.
+ */
+&rk809 {
+	pinctrl-1 = <&soc_slppin_slp &rk817_slppin_slp>;
+	pinctrl-2 = <&soc_slppin_gpio &rk817_slppin_pwrdn>;
+	pinctrl-3 = <&soc_slppin_rst &rk817_slppin_rst>;
+	pmic-reset-func = <0x01>;
+};
+
+/* SYS_STATUS_REBOOT switches DDR to 450 MHz. Those OPPs are 950 mV in
+ * px30.dtsi; stock U-Boot then hangs until a cold power cycle. Floor them
+ * at the same 1.10 V as vdd_logic. */
+&dmc_opp_table {
+	opp-194000000 {
+		opp-microvolt = <1100000>;
+		opp-microvolt-L0 = <1100000>;
+		opp-microvolt-L1 = <1100000>;
+		opp-microvolt-L2 = <1100000>;
+		opp-microvolt-L3 = <1100000>;
+	};
+	opp-328000000 {
+		opp-microvolt = <1100000>;
+		opp-microvolt-L0 = <1100000>;
+		opp-microvolt-L1 = <1100000>;
+		opp-microvolt-L2 = <1100000>;
+		opp-microvolt-L3 = <1100000>;
+	};
+	opp-450000000 {
+		opp-microvolt = <1100000>;
+		opp-microvolt-L0 = <1100000>;
+		opp-microvolt-L1 = <1100000>;
+		opp-microvolt-L2 = <1100000>;
+		opp-microvolt-L3 = <1100000>;
+	};
+	/* pvtm-volt-sel=2 uses L2. 666 MHz L2 was 975 mV, so the whole OPP
+	 * table was rejected and rockchip-dmc failed to probe (-ERANGE). */
+	opp-666000000 {
+		opp-microvolt = <1100000>;
+		opp-microvolt-L0 = <1100000>;
+		opp-microvolt-L1 = <1100000>;
+		opp-microvolt-L2 = <1100000>;
+		opp-microvolt-L3 = <1100000>;
+	};
+};
+
+&vdd_logic {
+	regulator-min-microvolt = <1100000>;
+	regulator-max-microvolt = <1350000>;
+	regulator-state-mem {
+		regulator-on-in-suspend;
+		regulator-suspend-microvolt = <1100000>;
+	};
+};
+
+&vdd_arm {
+	regulator-min-microvolt = <950000>;
+	regulator-max-microvolt = <1350000>;
+};
+
+&vdd1v5_dvp {
+	regulator-min-microvolt = <3000000>;
+	regulator-max-microvolt = <3000000>;
+	regulator-state-mem {
+		regulator-off-in-suspend;
+		regulator-suspend-microvolt = <3000000>;
+	};
+};
+
+&vcc3v3_lcd {
+	regulator-always-on;
+	regulator-boot-on;
+};
+
+&vcc5v0_host {
+	/delete-property/ regulator-always-on;
+	regulator-boot-on;
+};
+
+/* Capacitive touchscreen on I2C1: Hynitron CST226SE (0x5a or 0x1a)
+ * Disable EVB's gt1x@14 which otherwise steals GPIO0_B4 (touch reset) and GPIO0_A5 (Wi-Fi wake)!
+ */
+&i2c1 {
+	status = "okay";
+
+	/delete-node/ sensor@f;
+	/delete-node/ gt1x@14;
+	/delete-node/ sensor@4c;
+
+	cst226se@5a {
+		compatible = "hyn,226se";
+		reg = <0x5a>;
+		reset-gpios = <&gpio0 RK_PB4 GPIO_ACTIVE_HIGH>;
+		irq-gpios = <&gpio0 RK_PB5 IRQ_TYPE_EDGE_FALLING>;
+		max-touch-number = <5>;
+		pos-swap = <1>;
+		posx-reverse = <0>;
+		posy-reverse = <0>;
+		display-coords = <0 0 480 480>;
+		status = "okay";
+	};
+
+	cst226@1a {
+		compatible = "hyn,226se";
+		reg = <0x1a>;
+		reset-gpios = <&gpio0 RK_PB4 GPIO_ACTIVE_HIGH>;
+		irq-gpios = <&gpio0 RK_PB5 IRQ_TYPE_EDGE_FALLING>;
+		max-touch-number = <5>;
+		pos-swap = <1>;
+		posx-reverse = <0>;
+		posy-reverse = <0>;
+		display-coords = <0 0 480 480>;
+		status = "okay";
+	};
+};
+
+/* Ambient light & proximity sensor bus (Sensortek STK3A5x @ 0x46 / STK3x3x @ 0x47, exposed via /dev/i2c-2) */
+&i2c2 {
+	status = "okay";
+	clock-frequency = <100000>;
+};
+
+&ov5695 {
+	status = "disabled";
+};
+
+/* SDIO 2.0 4-bit interface for RTL8723DS Wi-Fi */
+&sdio {
+	bus-width = <4>;
+	cap-sd-highspeed;
+	supports-sdio;
+	cap-sdio-irq;
+	no-sd;
+	no-mmc;
+	ignore-pm-notify;
+	keep-power-in-suspend;
+	non-removable;
+	mmc-pwrseq = <&sdio_pwrseq>;
+	sd-uhs-sdr104;
+	status = "okay";
+};
+
+/* Speaker is the RK809 I2S DAC. The microphones are PDM, not the analog ADC.
+ * One card, two links, same as the factory and rk3326-evb-ai-va. A second
+ * card cannot bind rk817-codec: it is already owned by the first card,
+ * the bind fails with -19, and the next aplay oopses in DAPM.
+ * gpio2-21 is both i2s1 sdi and pdm_sdi0m1. Factory does not give it to I2S.
+ */
+&rk809_sound {
+	status = "disabled";
+};
+
+&i2s1_2ch {
+	pinctrl-names = "default";
+	pinctrl-0 = <&i2s1_2ch_sclk &i2s1_2ch_lrck &i2s1_2ch_sdo>;
+};
+
+&rk809_codec {
+	#sound-dai-cells = <1>;
+	spk-volume = <8>;
+	pdmdata-out-enable;
+	status = "okay";
+};
+
+&pdm {
+	#sound-dai-cells = <0>;
+	pinctrl-names = "default";
+	pinctrl-0 = <&pdm_clk0m1 &pdm_clk1 &pdm_sdi0m1 &pdm_sdi1 &pdm_sdi2 &pdm_sdi3>;
+	status = "okay";
+};
+
+/ {
+	rk809_panel_sound: rk809-panel-sound {
+		compatible = "simple-audio-card";
+		simple-audio-card,name = "rockchip-rk809";
+		simple-audio-card,mclk-fs = <256>;
+
+		simple-audio-card,dai-link@0 {
+			format = "i2s";
+			cpu {
+				sound-dai = <&i2s1_2ch>;
+			};
+			codec {
+				sound-dai = <&rk809_codec 0>;
+			};
+		};
+
+		simple-audio-card,dai-link@1 {
+			format = "pdm";
+			cpu {
+				sound-dai = <&pdm>;
+			};
+			codec {
+				sound-dai = <&rk809_codec 1>;
+			};
+		};
+	};
+};
+
+/* Silicon Labs EFR32MG21 Zigbee NCP on /dev/ttyS5 */
+&uart5 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&uart5_xfer &uart5_cts &uart5_rts>;
+	status = "okay";
+};
+
+/* Force OTG Micro-USB port into peripheral mode for USB Ethernet + ACM serial gadget */
+&usb20_otg {
+	dr_mode = "peripheral";
+	status = "okay";
+};
+
+/* Disable unused EVB peripherals */
+&gmac {
+	status = "disabled";
+};
+
+&nandc0 {
+	status = "disabled";
+};
+
+&sdmmc {
+	status = "disabled";
+};
+
+&rkisp1 {
+	status = "disabled";
+};
+
+&isp_mmu {
+	status = "disabled";
+};
+
+&mipi_dphy_rx0 {
+	status = "disabled";
+};

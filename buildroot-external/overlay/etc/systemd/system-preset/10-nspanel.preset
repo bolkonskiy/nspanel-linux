@@ -1,0 +1,11 @@
+enable nspanel-bootsplash.service
+enable nspanel-amp-off.service
+enable nspanel-shutdown-splash.service
+enable nspanel-data.service
+enable nspanel-root-passwd.service
+enable nspanel-pdm.service
+enable nspanel-usb-gadget.service
+enable nspanel-wlan0.service
+enable nspanel-kiosk.service
+enable nspanel-mqttd.service
+enable nspanel-wifi-watchdog.timer

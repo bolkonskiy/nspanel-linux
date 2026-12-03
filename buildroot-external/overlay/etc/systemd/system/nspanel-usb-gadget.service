@@ -1,0 +1,12 @@
+[Unit]
+Description=USB OTG CDC-ECM Ethernet (172.16.42.2/24) + ACM Serial Gadget
+After=sys-kernel-config.mount
+Before=systemd-networkd.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/nspanel-usb-gadget.sh
+
+[Install]
+WantedBy=multi-user.target

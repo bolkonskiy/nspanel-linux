@@ -1,0 +1,13 @@
+[Unit]
+Description=NSPanel PDM microphone driver
+Before=nspanel-mqttd.service
+After=systemd-modules-load.service
+DefaultDependencies=no
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'grep -q "^snd_soc_rockchip_pdm " /proc/modules || insmod /usr/lib/snd-soc-rockchip-pdm.ko'
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,13 @@
+[Unit]
+Description=Apply saved root password
+DefaultDependencies=no
+After=nspanel-data.service
+Before=sshd.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/nspanel-root-passwd.sh apply
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,7 @@
+[Unit]
+Description=NSPanel Wi-Fi link & power-save watchdog
+After=nspanel-wlan0.service systemd-networkd.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/nspanel-wifi-watchdog.sh

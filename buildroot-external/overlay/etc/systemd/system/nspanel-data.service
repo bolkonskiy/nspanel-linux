@@ -1,0 +1,13 @@
+[Unit]
+Description=Mount persistent /data partition on NSPanel Pro
+DefaultDependencies=no
+Before=local-fs.target sshd.service wpa_supplicant@wlan0.service nspanel-kiosk.service nspanel-mqttd.service
+After=systemd-remount-fs.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/nspanel-mount-data.sh
+
+[Install]
+WantedBy=local-fs.target

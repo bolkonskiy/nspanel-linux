@@ -1,0 +1,19 @@
+[Unit]
+Description=Home Assistant Kiosk (WPEWebKit Cog)
+After=systemd-user-sessions.service nspanel-data.service nspanel-bootsplash.service
+Wants=nspanel-bootsplash.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/nspanel-kiosk.sh
+ExecStopPost=-/bin/sh -c '/usr/bin/python3 /usr/local/bin/nspanel-osd.py "RESTARTING UI" "PLEASE WAIT..." --progress 50 --accent amber || true'
+Restart=always
+RestartSec=2
+StandardOutput=journal
+StandardError=journal
+TTYPath=/dev/tty7
+TTYReset=yes
+TTYVHangup=yes
+
+[Install]
+WantedBy=multi-user.target
