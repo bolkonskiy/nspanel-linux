@@ -1,5 +1,13 @@
 # Photo walkthrough
 
+## Both panels running Home Assistant dashboards
+
+| Square 86P | Portrait 120P |
+| --- | --- |
+| <img src="images/86p-dashboard.jpg" width="300" alt="86P with clock and lighting controls"> | <img src="images/120p-dashboard.jpg" width="300" alt="120P wall-mounted with a weather forecast"> |
+
+These photos show the working panels.
+
 ## 86P touchscreen setup
 
 ![86P on the bench with PANEL NAME, WI-FI, HA URL and MQTT in the SETTINGS menu](images/86p-settings.jpg)

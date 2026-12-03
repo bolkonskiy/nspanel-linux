@@ -14,9 +14,11 @@ Buildroot Linux firmware for the **SONOFF NSPanel Pro 86P**. It boots directly i
 
 ## On the panel
 
-![Square SONOFF NSPanel Pro 86P showing the touchscreen settings menu on a workbench](docs/images/86p-settings.jpg)
+| NSPanel Pro 86P | NSPanel Pro 120P |
+| --- | --- |
+| <img src="docs/images/86p-dashboard.jpg" width="300" alt="Square 86P showing a Home Assistant dashboard"> | <img src="docs/images/120p-dashboard.jpg" width="300" alt="Portrait 120P on the wall showing a Home Assistant dashboard"> |
 
-From the panel you can set its name, Wi-Fi, dashboard URL and MQTT broker. See the [photo walkthrough](docs/GALLERY.md) for what the setup looks like and where to find the Loader pads on the 120P.
+Both panels shown are running Linux. See the [photo walkthrough](docs/GALLERY.md) for touchscreen setup and the 120P Loader pads.
 
 ## What runs on the 86P
 
@@ -37,4 +39,11 @@ SONOFF's Zigbee gateway, Matter bridge and eWeLink integration are unavailable u
 6. [MQTT reference](docs/MQTT.md) and [architecture and code map](docs/ARCHITECTURE.md)
 7. [Development and release checks](docs/DEVELOPMENT.md)
 
-This preview is distributed as a source tree. Build inputs are listed in [the build guide](docs/BUILD.md). The working 120P build, images and installation procedure must be imported separately. The source and image license details are pending maintainer confirmation.
+This preview is distributed as a source tree. Build inputs are listed in [the build guide](docs/BUILD.md). The working 120P build, images and installation procedure must be imported separately.
+
+
+## License and support
+
+The project's original source code is licensed under [GPL-2.0-only](LICENSE), except where a file declares a different license. Upstream components retain their own licenses. For firmware images, see the redistribution checks in [DEVELOPMENT](docs/DEVELOPMENT.md).
+
+If you want to say thanks or help buy another test panel, see [Support nspanel-linux](SUPPORT.md).
